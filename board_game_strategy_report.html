@@ -1,0 +1,1311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Board Game Strategy Report — Dominick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #F0D080;
+    --gold-dark: #8B6914;
+    --ink: #0F0E0B;
+    --cream: #FAF8F2;
+    --cream-dark: #F0EDDF;
+    --muted: #6B6659;
+    --border: rgba(201,168,76,0.25);
+    --section-bg: #FFFEF9;
+    --tag-bg: #F5EFD6;
+    --tag-text: #7A5C14;
+    --red: #C0392B;
+    --green: #1E7E4C;
+    --blue: #1A5F9E;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+
+  .cover {
+    background: var(--ink);
+    color: var(--cream);
+    padding: 60px 48px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.2);
+  }
+
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -40px;
+    width: 240px; height: 240px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.12);
+  }
+
+  .cover-label {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+    margin-bottom: 20px;
+  }
+
+  .cover h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--cream);
+    margin-bottom: 8px;
+  }
+
+  .cover h1 span { color: var(--gold); }
+
+  .cover-sub {
+    font-size: 14px;
+    color: rgba(250,248,242,0.55);
+    margin-top: 12px;
+    font-weight: 300;
+  }
+
+  .cover-meta {
+    margin-top: 40px;
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .cover-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .cover-stat-n {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .cover-stat-l {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(250,248,242,0.5);
+  }
+
+  .toc {
+    background: var(--ink);
+    border-top: 1px solid rgba(201,168,76,0.15);
+    padding: 20px 48px 28px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .toc a {
+    font-size: 12px;
+    color: rgba(250,248,242,0.5);
+    text-decoration: none;
+    padding: 4px 10px;
+    border: 0.5px solid rgba(201,168,76,0.2);
+    border-radius: 20px;
+    transition: all 0.15s;
+  }
+
+  .toc a:hover { color: var(--gold); border-color: var(--gold); }
+
+  .body-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 32px 80px;
+  }
+
+  .section {
+    margin-top: 56px;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    background: rgba(201,168,76,0.1);
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .prose p {
+    margin-bottom: 14px;
+    color: #2A2820;
+    line-height: 1.75;
+  }
+
+  .prose strong { font-weight: 600; color: var(--ink); }
+
+  /* Callout boxes */
+  .callout {
+    border-left: 3px solid var(--gold);
+    background: rgba(201,168,76,0.07);
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 16px 0;
+    font-size: 14px;
+    color: #3A3520;
+  }
+
+  .callout.green {
+    border-color: var(--green);
+    background: rgba(30,126,76,0.07);
+    color: #1A3D25;
+  }
+
+  .callout.red {
+    border-color: var(--red);
+    background: rgba(192,57,43,0.07);
+    color: #4A1510;
+  }
+
+  .callout.blue {
+    border-color: var(--blue);
+    background: rgba(26,95,158,0.07);
+    color: #0F2D4A;
+  }
+
+  /* Card grid */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: box-shadow 0.15s;
+  }
+
+  .card:hover {
+    box-shadow: 0 4px 20px rgba(201,168,76,0.12);
+  }
+
+  .card-icon {
+    font-size: 24px;
+    margin-bottom: 10px;
+  }
+
+  .card-title {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+
+  .card-body {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Tags */
+  .tag-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+
+  .tag {
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+  }
+
+  .tag.green { background: rgba(30,126,76,0.1); color: var(--green); }
+  .tag.red { background: rgba(192,57,43,0.1); color: var(--red); }
+  .tag.blue { background: rgba(26,95,158,0.1); color: var(--blue); }
+  .tag.gray { background: #EFEFEF; color: #555; }
+
+  /* Game concept cards — big highlight */
+  .concept-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    transition: box-shadow 0.2s;
+  }
+
+  .concept-card:hover {
+    box-shadow: 0 6px 30px rgba(201,168,76,0.15);
+  }
+
+  .concept-card.recommended {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 1px rgba(201,168,76,0.35);
+  }
+
+  .concept-header {
+    padding: 20px 24px 14px;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .concept-badge {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .concept-badge.top { background: var(--gold); color: white; }
+  .concept-badge.strong { background: rgba(30,126,76,0.1); color: var(--green); }
+  .concept-badge.solid { background: rgba(26,95,158,0.1); color: var(--blue); }
+
+  .concept-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .concept-tagline {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .concept-body {
+    padding: 18px 24px;
+  }
+
+  .concept-desc {
+    font-size: 14px;
+    color: #2A2820;
+    line-height: 1.7;
+    margin-bottom: 14px;
+  }
+
+  .specs-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  .spec-item {
+    background: var(--cream-dark);
+    padding: 10px 14px;
+    border-radius: 8px;
+  }
+
+  .spec-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .spec-val {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .mechanic-list {
+    list-style: none;
+    margin: 10px 0;
+  }
+
+  .mechanic-list li {
+    font-size: 13px;
+    padding: 5px 0 5px 18px;
+    position: relative;
+    color: #2A2820;
+    border-bottom: 0.5px solid var(--cream-dark);
+  }
+
+  .mechanic-list li:last-child { border-bottom: none; }
+
+  .mechanic-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* Roadmap */
+  .roadmap {
+    margin: 20px 0;
+  }
+
+  .roadmap-phase {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 0;
+    margin-bottom: 0;
+  }
+
+  .roadmap-phase:last-child .phase-line { visibility: hidden; }
+
+  .phase-left {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .phase-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+    z-index: 1;
+  }
+
+  .phase-dot.future {
+    background: white;
+    border: 2px solid var(--border);
+    color: var(--muted);
+  }
+
+  .phase-line {
+    width: 2px;
+    flex: 1;
+    background: var(--border);
+    margin: 4px 0;
+    min-height: 40px;
+  }
+
+  .phase-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    color: var(--gold-dark);
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  .phase-content {
+    padding: 2px 0 36px 20px;
+  }
+
+  .phase-title {
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 6px;
+    color: var(--ink);
+  }
+
+  .phase-items {
+    list-style: none;
+  }
+
+  .phase-items li {
+    font-size: 13px;
+    color: var(--muted);
+    padding: 3px 0 3px 14px;
+    position: relative;
+  }
+
+  .phase-items li::before {
+    content: '·';
+    position: absolute;
+    left: 3px;
+    color: var(--gold);
+    font-size: 18px;
+    line-height: 1;
+    top: 2px;
+  }
+
+  /* Two-col layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 16px 0;
+  }
+
+  @media (max-width: 600px) {
+    .two-col { grid-template-columns: 1fr; }
+    .cover { padding: 40px 24px 32px; }
+    .toc { padding: 16px 24px 20px; }
+    .body-wrap { padding: 0 20px 60px; }
+    .cover h1 { font-size: 34px; }
+    .roadmap-phase { grid-template-columns: 80px 1fr; }
+  }
+
+  /* Budget breakdown */
+  .budget-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 0.5px solid var(--cream-dark);
+    font-size: 14px;
+  }
+
+  .budget-row:last-child { border-bottom: none; font-weight: 600; font-size: 15px; }
+
+  .budget-cat { color: var(--muted); font-size: 12px; }
+  .budget-amt { font-weight: 600; color: var(--ink); font-family: 'DM Mono', monospace; }
+  .budget-amt.total { color: var(--gold-dark); }
+
+  /* Long Shot breakdown table */
+  .breakdown-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 14px 0;
+  }
+
+  .breakdown-table th {
+    text-align: left;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    font-weight: 500;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .breakdown-table td {
+    padding: 9px 12px;
+    border-bottom: 0.5px solid var(--cream-dark);
+    color: #2A2820;
+    vertical-align: top;
+  }
+
+  .breakdown-table tr:last-child td { border-bottom: none; }
+
+  .pill {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-weight: 500;
+    background: var(--tag-bg);
+    color: var(--tag-text);
+  }
+
+  .pill.laser { background: rgba(192,57,43,0.1); color: var(--red); }
+  .pill.print { background: rgba(26,95,158,0.1); color: var(--blue); }
+  .pill.order { background: rgba(201,168,76,0.15); color: var(--gold-dark); }
+  .pill.cardstock { background: rgba(30,126,76,0.1); color: var(--green); }
+
+  /* Score bars */
+  .score-bar-row {
+    margin: 8px 0;
+  }
+
+  .score-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+
+  .score-bar-track {
+    height: 6px;
+    background: var(--cream-dark);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--gold);
+  }
+
+  .score-bar-fill.green { background: var(--green); }
+  .score-bar-fill.blue { background: var(--blue); }
+
+  /* Market stat blocks */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .stat-block {
+    text-align: center;
+    padding: 18px 14px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .stat-n {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--gold-dark);
+  }
+
+  .stat-l {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  /* Disclaimer / footer */
+  .footer {
+    background: var(--ink);
+    color: rgba(250,248,242,0.4);
+    font-size: 11px;
+    padding: 24px 48px;
+    text-align: center;
+    letter-spacing: 0.04em;
+    margin-top: 60px;
+  }
+
+  .footer strong { color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- ===== COVER ===== -->
+<div class="cover">
+  <div class="cover-label">Prepared for Dominick · ForeverLight Creative Ventures · May 2026</div>
+  <h1>Your Board Game<br><span>Blueprint</span></h1>
+  <div class="cover-sub">From Long Shot superfan → indie game designer → Kickstarter creator</div>
+  <div class="cover-meta">
+    <div class="cover-stat"><span class="cover-stat-n">3</span><span class="cover-stat-l">Ranked Concepts</span></div>
+    <div class="cover-stat"><span class="cover-stat-n">$12.8B</span><span class="cover-stat-l">Market Size 2025</span></div>
+    <div class="cover-stat"><span class="cover-stat-n">$185M</span><span class="cover-stat-l">Kickstarter Raised 2024</span></div>
+    <div class="cover-stat"><span class="cover-stat-n">4 Phases</span><span class="cover-stat-l">Prototype Roadmap</span></div>
+  </div>
+</div>
+
+<!-- ===== TOC ===== -->
+<div class="toc">
+  <a href="#longshot">Long Shot Decoded</a>
+  <a href="#market">Market Research</a>
+  <a href="#concepts">3 Game Concepts</a>
+  <a href="#components">Your Production Arsenal</a>
+  <a href="#roadmap">Prototype Roadmap</a>
+  <a href="#budget">Budget Breakdown</a>
+  <a href="#kickstarter">Kickstarter Path</a>
+</div>
+
+<div class="body-wrap">
+
+<!-- ===== SECTION 1: Long Shot Decoded ===== -->
+<div class="section" id="longshot">
+  <div class="section-header">
+    <span class="section-num">01</span>
+    <span class="section-title">Long Shot: The Dice Game — Decoded</span>
+  </div>
+
+  <div class="prose">
+    <p>Before designing anything, it's worth understanding exactly why Long Shot works as well as it does — because the things that make it great are the things you want to replicate or improve upon in your own game.</p>
+  </div>
+
+  <div class="callout blue">
+    <strong>The core loop in one sentence:</strong> One player rolls two dice, all 8 players simultaneously take a single action based on the result, a horse moves on the shared track board — then pass the dice. Repeat until 3 horses finish. Tally money. Winner wins.
+  </div>
+
+  <table class="breakdown-table">
+    <thead>
+      <tr>
+        <th>Component</th>
+        <th>What It Is</th>
+        <th>Why It's Brilliant</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1 × 8-sided die</strong></td>
+        <td>Selects which horse moves (1–8)</td>
+        <td>Shared event — everyone reacts to the same roll simultaneously</td>
+      </tr>
+      <tr>
+        <td><strong>1 × 6-sided die</strong></td>
+        <td>How many spaces that horse moves</td>
+        <td>Push-your-luck tension — is my horse about to sprint or crawl?</td>
+      </tr>
+      <tr>
+        <td><strong>1 × Shared track board</strong></td>
+        <td>Racetrack with 8 horse lanes, start/finish, "no bet" line</td>
+        <td>Visible shared state creates real drama and player screaming moments</td>
+      </tr>
+      <tr>
+        <td><strong>8 × Player boards (dry erase)</strong></td>
+        <td>Personal scoring sheet — bets, horses owned, helmets, jerseys, concessions, horseshoes</td>
+        <td>Everyone plays every turn; no downtime; each board tells YOUR story of the race</td>
+      </tr>
+      <tr>
+        <td><strong>8 × Chunky wooden horse tokens</strong></td>
+        <td>Physical pieces that move on the shared board</td>
+        <td>Tactile, visible, emotionally loaded — players cheer and groan when a horse moves</td>
+      </tr>
+      <tr>
+        <td><strong>16+ Horse cards (2 sets)</strong></td>
+        <td>Each horse has a unique special ability; sold in expansion sets</td>
+        <td>Asymmetry + replayability; expansion sets are the monetization engine</td>
+      </tr>
+      <tr>
+        <td><strong>8 × Starting cards</strong></td>
+        <td>Deal at start to give each player a unique opening configuration</td>
+        <td>No two games start identically; quick setup</td>
+      </tr>
+      <tr>
+        <td><strong>Dry erase markers (8)</strong></td>
+        <td>Reusable — no paper pads to run out</td>
+        <td>Component cost drops; sustainable; premium feel</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="prose">
+    <p><strong>The genius of Long Shot's design</strong> is the separation of the shared board (where horses move — spectacle for everyone) and the individual player boards (private decisions — no downtime, no waiting). Every single turn involves every single player. That's the mechanic you fell in love with, and it's rare to pull off this cleanly.</p>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">What you specifically loved</div>
+      <ul class="mechanic-list">
+        <li>Roll &amp; write — everyone active every turn</li>
+        <li>Push-your-luck / betting risk system</li>
+        <li>25 min playtime, scales to 8 players</li>
+        <li>Chunky physical tokens + dry erase boards</li>
+        <li>Zero downtime — no waiting for your turn</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">What makes it monetize well</div>
+      <ul class="mechanic-list">
+        <li>Base game is affordable ($24.99 retail)</li>
+        <li>Mini-expansions at $6.99 each (6 launched)</li>
+        <li>Bundle at $49.99 — great perceived value</li>
+        <li>Dry erase = no consumables, but expansions drive repeat purchases</li>
+        <li>Award winner → shelf credibility + press coverage</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 2: Market Research ===== -->
+<div class="section" id="market">
+  <div class="section-header">
+    <span class="section-num">02</span>
+    <span class="section-title">Market Research — Why Now Is the Right Time</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-block">
+      <div class="stat-n">$12.8B</div>
+      <div class="stat-l">Global board game market value 2025</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-n">5.5%</div>
+      <div class="stat-l">Annual growth rate through 2034</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-n">$185M</div>
+      <div class="stat-l">Kickstarter board game pledges in 2024</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-n">70%</div>
+      <div class="stat-l">Sales still above pre-pandemic baseline</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-n">38%</div>
+      <div class="stat-l">Largest player demo: ages 18–35</div>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <strong>Key insight:</strong> The 18–35 demographic (your target) is the single largest board game consumer group right now. They discovered tabletop gaming during the pandemic and never left. They buy on Kickstarter, follow BGG, and share games on TikTok and Instagram. This is exactly who you're designing for.
+  </div>
+
+  <div class="prose">
+    <p><strong>What's trending and staying power in 2025–2026:</strong></p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🎲</div>
+      <div class="card-title">Roll &amp; Write is still surging</div>
+      <div class="card-body">BGG held a dedicated Roll &amp; Write design contest in 2024. Major publishers (Knizia, Stonemaier) are releasing new R&amp;W titles into 2025–2026. The genre has more mainstream visibility than ever.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <div class="card-title">Simultaneous play is a differentiator</div>
+      <div class="card-body">A BGG poll showed overwhelming preference for simultaneous play in R&amp;W games. Games where people sit and wait are being left on shelves. Engagement is the #1 purchase driver.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📦</div>
+      <div class="card-title">Premium components command premium prices</div>
+      <div class="card-body">Kickstarter backers pay $40–$80+ for games with standees, wooden tokens, neoprene mats, and engraved components. Cheap cardboard is a harder sell at scale.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">Themes that last: strategy + social</div>
+      <div class="card-body">Themes tied to gambling, crime, heists, sports, and social deduction have multi-year legs. Avoid pop culture IP licenses — they date fast. Original universes (Catan, Wingspan, Everdell) age well.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔁</div>
+      <div class="card-title">Expansions = the real business model</div>
+      <div class="card-body">Long Shot, Wingspan, Railroad Ink, and dozens more use the base game + mini-expansion model. Players buy base at retail; expansions are sold direct (higher margin) and funded via Kickstarter stretch goals.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📱</div>
+      <div class="card-title">Social media game moments sell games</div>
+      <div class="card-body">Games that produce loud, dramatic, shareable moments go viral on TikTok. Long Shot does this — people scream when their horse sprints in the final stretch. Design for those moments intentionally.</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>Your timing window:</strong> If you begin prototyping now (May 2026) and spend 6–10 months playtesting, you could launch a Kickstarter campaign in early-to-mid 2027 — right at the 2-year sweet spot for theme relevance. The market is growing, the tools exist, and the audience is hungry.
+  </div>
+</div>
+
+<!-- ===== SECTION 3: Game Concepts ===== -->
+<div class="section" id="concepts">
+  <div class="section-header">
+    <span class="section-num">03</span>
+    <span class="section-title">3 Original Game Concepts — Ranked for You</span>
+  </div>
+
+  <div class="prose">
+    <p>Each concept below is built on the same DNA as Long Shot — simultaneous roll &amp; write, push-your-luck, minimal downtime, 20–35 min play time, 1–8 players, dry erase boards, physical tokens on a shared board. Each one has a different theme and a meaningful mechanical twist that makes it its own game.</p>
+  </div>
+
+  <!-- CONCEPT 1 -->
+  <div class="concept-card recommended">
+    <div class="concept-header">
+      <div>
+        <div class="concept-name">🎰 The Pit</div>
+        <div class="concept-tagline">A simultaneous roll &amp; write set in a high-stakes commodities trading floor</div>
+      </div>
+      <span class="concept-badge top">⭐ Top Pick</span>
+    </div>
+    <div class="concept-body">
+      <div class="concept-desc">
+        Players are floor traders at a chaotic 1980s commodities exchange. Each round, dice determine which commodity surges or crashes on the shared "Pit Board" — a price-tracking display visible to all. Every player simultaneously writes their trades on their personal trading sheets: buying long, selling short, hedging, or calling a corner. When the closing bell rings after a set number of rounds, everyone tallies their portfolio. The player with the most money wins.
+      </div>
+      <div class="concept-desc">
+        The push-your-luck moment: you can "double down" on a volatile commodity for huge gains — or catastrophic losses if it crashes on the next roll. A "panic button" mechanism lets players burn a limited resource to react to bad rolls, mirroring Long Shot's helmet/jersey special abilities.
+      </div>
+
+      <div class="specs-row">
+        <div class="spec-item"><div class="spec-label">Players</div><div class="spec-val">1–8</div></div>
+        <div class="spec-item"><div class="spec-label">Play Time</div><div class="spec-val">25–35 min</div></div>
+        <div class="spec-item"><div class="spec-label">Complexity</div><div class="spec-val">Long Shot level</div></div>
+        <div class="spec-item"><div class="spec-label">Theme Age</div><div class="spec-val">2–4+ years</div></div>
+        <div class="spec-item"><div class="spec-label">Kickstarter Fit</div><div class="spec-val">Excellent</div></div>
+      </div>
+
+      <div class="prose"><p><strong>Core mechanics:</strong></p></div>
+      <ul class="mechanic-list">
+        <li>Shared "Pit Board" tracks 6 commodity prices (like the race track in Long Shot)</li>
+        <li>Dice roll = which commodity moves + direction (up or down)</li>
+        <li>All players simultaneously record trades on their personal sheets</li>
+        <li>Special "Insider Tip" cards = Long Shot's horse ability cards</li>
+        <li>Portfolio hedging = Long Shot's concession stand combo system</li>
+        <li>Closing bell after fixed rounds (not horse finish) = tighter, more controllable game length</li>
+      </ul>
+
+      <div class="tag-row">
+        <span class="tag">Finance / greed theme</span>
+        <span class="tag">Timeless</span>
+        <span class="tag green">Highly visual</span>
+        <span class="tag blue">Easy to theme expansions</span>
+        <span class="tag">Strong TikTok moment potential</span>
+      </div>
+
+      <div class="callout green" style="margin-top:14px;">
+        <strong>Why this is your top pick:</strong> Trading floor drama is universally understood (movies like Trading Places, Wolf of Wall Street, Margin Call have made this setting cultural shorthand). It's gritty, funny, competitive, and perfect for ages 20–45. The theme has a 10+ year shelf life. The shared board + personal sheets structure maps 1:1 onto the Long Shot framework you love — so you already understand intuitively how to design it. Expansion potential: add commodities packs, market event cards, "Black Monday" scenarios.
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCEPT 2 -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div>
+        <div class="concept-name">🥊 Fight Night</div>
+        <div class="concept-tagline">A roll &amp; write boxing promotion game — you're the promoter, not the fighter</div>
+      </div>
+      <span class="concept-badge strong">Strong #2</span>
+    </div>
+    <div class="concept-body">
+      <div class="concept-desc">
+        Players are fight promoters managing a card of 8 fighters. Dice determine which fighters gain momentum, get staggered, or land big shots each round. On the shared "Ring Board," fighters accumulate knockdown markers while players simultaneously write their bets, training investments, and sponsorship deals on personal promo sheets. After 12 rounds (or an early KO), final purses are calculated.
+      </div>
+
+      <div class="specs-row">
+        <div class="spec-item"><div class="spec-label">Players</div><div class="spec-val">1–8</div></div>
+        <div class="spec-item"><div class="spec-label">Play Time</div><div class="spec-val">25–30 min</div></div>
+        <div class="spec-item"><div class="spec-label">Complexity</div><div class="spec-val">Long Shot level</div></div>
+        <div class="spec-item"><div class="spec-label">Theme Age</div><div class="spec-val">3–5+ years</div></div>
+        <div class="spec-item"><div class="spec-label">Kickstarter Fit</div><div class="spec-val">Very Good</div></div>
+      </div>
+
+      <ul class="mechanic-list">
+        <li>Round-by-round dice simulate punch exchanges — momentum swings create drama</li>
+        <li>"Corner" actions on each player sheet = training, taping, smelling salts (= concession combos)</li>
+        <li>Fighters can be "bought" as exclusive fighters (= buying horses)</li>
+        <li>KO chance mechanic = wild card push-your-luck moment that can end a round early</li>
+        <li>Event cards: "Late Replacement," "Surprise KO," "Title Shot Opportunity"</li>
+      </ul>
+
+      <div class="tag-row">
+        <span class="tag">Sports theme</span>
+        <span class="tag green">Ties to your warm network</span>
+        <span class="tag">High drama moments</span>
+        <span class="tag blue">Expansion: fighter packs</span>
+        <span class="tag gray">Slightly niche vs Concept 1</span>
+      </div>
+
+      <div class="callout" style="margin-top:14px;">
+        <strong>Why it's strong:</strong> Sports-connected themes perform well on Kickstarter. Boxing has a passionate fanbase that's underserved in tabletop. Your sports warm-network connections could be your first buyers and reviewers. Slightly more niche than "The Pit" but very strong. Could double as a promotional item with the right influencer tie-in.
+      </div>
+    </div>
+  </div>
+
+  <!-- CONCEPT 3 -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div>
+        <div class="concept-name">🃏 The Heist</div>
+        <div class="concept-tagline">A simultaneous roll &amp; write crime caper — everyone's on the same crew but stealing for themselves</div>
+      </div>
+      <span class="concept-badge solid">Solid #3</span>
+    </div>
+    <div class="concept-body">
+      <div class="concept-desc">
+        Players are crew members on a coordinated heist. A shared "Vault Board" shows the building layout — security cameras, guards, loot rooms, escape routes. Each dice roll determines which location in the building gets activated — a guard patrols, a camera rotates, or a loot room opens. Everyone simultaneously writes actions on their personal crew sheets: cracking safes, disabling cameras, grabbing loot, bribing guards. The twist: you're working together to make the heist succeed, but competing for who takes the most valuable loot.
+      </div>
+
+      <div class="specs-row">
+        <div class="spec-item"><div class="spec-label">Players</div><div class="spec-val">1–6</div></div>
+        <div class="spec-item"><div class="spec-label">Play Time</div><div class="spec-val">30–40 min</div></div>
+        <div class="spec-item"><div class="spec-label">Complexity</div><div class="spec-val">Slightly above Long Shot</div></div>
+        <div class="spec-item"><div class="spec-label">Theme Age</div><div class="spec-val">5+ years</div></div>
+        <div class="spec-item"><div class="spec-label">Kickstarter Fit</div><div class="spec-val">Very Good</div></div>
+      </div>
+
+      <ul class="mechanic-list">
+        <li>Semi-cooperative structure creates betrayal tension and memorable moments</li>
+        <li>Shared threat system — guards "caught" by dice rolls affect all players</li>
+        <li>Personal loot tracking on sheets = same personal board mechanic as Long Shot</li>
+        <li>Escape route decisions = push-your-luck mechanism</li>
+        <li>Expansion potential: new vault layouts, heist types, crew roles</li>
+      </ul>
+
+      <div class="tag-row">
+        <span class="tag">Heist / crime theme</span>
+        <span class="tag">Long-lasting IP</span>
+        <span class="tag green">Semi-coop twist is unique</span>
+        <span class="tag gray">Slightly more complex to design</span>
+        <span class="tag gray">Harder first prototype</span>
+      </div>
+
+      <div class="callout" style="margin-top:14px;">
+        <strong>Why it's #3:</strong> Heist games have incredible longevity (Ocean's Eleven will never not be cool). The semi-cooperative mechanic is genuinely fresh in the R&amp;W space. However, it's slightly more complex to balance for a first game — the "competing within cooperation" tension requires careful playtesting. Better suited as a second or third title once you've validated your first.
+      </div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <strong>My recommendation:</strong> Start with <strong>The Pit</strong>. It maps most directly to Long Shot's proven framework, has the broadest age/demographic appeal, and the theme is culturally durable. Once you validate it and potentially launch it, <strong>Fight Night</strong> is a natural second game that leverages your sports connections as a marketing asset.
+  </div>
+</div>
+
+<!-- ===== SECTION 4: Production Arsenal ===== -->
+<div class="section" id="components">
+  <div class="section-header">
+    <span class="section-num">04</span>
+    <span class="section-title">Your Production Arsenal — What You Can Build In-House</span>
+  </div>
+
+  <div class="prose">
+    <p>You're in an exceptional position for a first-time game designer. Most indie designers prototype with printouts and cardboard. You have an xTool F2 Ultra UV laser, and soon a 3D printer. This completely changes the quality bar of your prototype — and your Kickstarter pitch material.</p>
+  </div>
+
+  <table class="breakdown-table">
+    <thead>
+      <tr>
+        <th style="width:22%">Component</th>
+        <th style="width:20%">How You Make It</th>
+        <th style="width:20%">Method</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Shared board (track/pit/ring)</strong></td>
+        <td>Laser engrave + cut from 3–4mm birch plywood or MDF</td>
+        <td><span class="pill laser">Laser</span></td>
+        <td>Engrave track lanes, price columns, or room layout directly into wood. Cut edge bevel or frame. This is your showpiece component — the thing people see first.</td>
+      </tr>
+      <tr>
+        <td><strong>Player boards (dry erase)</strong></td>
+        <td>Laser engrave on white acrylic (3mm), laminate, or print on coated cardstock</td>
+        <td><span class="pill laser">Laser</span> <span class="pill cardstock">Cardstock</span></td>
+        <td>White acrylic engraves beautifully and accepts dry erase markers. Alternatively, print on gloss card + laminate for near-retail quality. 8 needed per game.</td>
+      </tr>
+      <tr>
+        <td><strong>Tokens (commodity/fighter/thief markers)</strong></td>
+        <td>3D print in PLA/resin OR laser cut + stack plywood layers</td>
+        <td><span class="pill print">3D Print</span> <span class="pill laser">Laser</span></td>
+        <td>3D print chunky 3D tokens (like Long Shot's horses) once you have the printer. For now: laser cut tokens from 3mm plywood + engrave number/icon. Sand + seal with wood stain or acrylic paint for premium feel.</td>
+      </tr>
+      <tr>
+        <td><strong>Custom dice</strong></td>
+        <td>3D print in resin for precision OR order blank wooden dice + laser engrave faces</td>
+        <td><span class="pill print">3D Print</span> <span class="pill laser">Laser</span></td>
+        <td>Standard 6-sided and 8-sided dice can be ordered online cheaply. For custom faces (commodity symbols, fighter stats), laser engrave blank wood dice — extremely clean result with the F2 Ultra UV.</td>
+      </tr>
+      <tr>
+        <td><strong>Cards (horse/character/event cards)</strong></td>
+        <td>Print on cardstock, cut with laser for precision edges</td>
+        <td><span class="pill laser">Laser</span> <span class="pill cardstock">Cardstock</span></td>
+        <td>Design in Canva or Affinity Designer. Print at home or use a print service (PrintingForLess, MakePlayingCards). Laser can cut uniform cards with rounded corners faster than scissors/rotary cutter.</td>
+      </tr>
+      <tr>
+        <td><strong>Box / tray</strong></td>
+        <td>Laser cut a finger-joint box from 3mm birch plywood + engrave lid artwork</td>
+        <td><span class="pill laser">Laser</span></td>
+        <td>A custom laser-cut wooden box with your game logo engraved on the lid is a massive Kickstarter photo asset. It signals premium instantly. Box generators like MakerCase.com create the SVG/DXF files for free.</td>
+      </tr>
+      <tr>
+        <td><strong>Dry erase markers</strong></td>
+        <td>Order in bulk — Expo fine tip or Staedtler</td>
+        <td><span class="pill order">Order Online</span></td>
+        <td>$15–25 for a pack of 12. Non-negotiable for dry erase boards. Include 2 per player (one as backup).</td>
+      </tr>
+      <tr>
+        <td><strong>Rules booklet</strong></td>
+        <td>Design in Canva, print as a folded A5 booklet</td>
+        <td><span class="pill cardstock">Cardstock</span></td>
+        <td>For prototype: simple printed PDF folded in half. For Kickstarter demo copies: saddle-stitch booklet from a local print shop (~$3/unit).</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout blue">
+    <strong>Your xTool F2 Ultra UV is a secret weapon here.</strong> UV laser on wood and acrylic gives you near-commercial engraving quality on game boards and tokens. Most indie designers spend $50–$150 ordering prototype components from China; you can produce better quality in-house in an evening. Your prototype photos for Kickstarter will look significantly more professional than most indie campaigns.
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">3D Printer Use Cases (once you get it)</div>
+      <ul class="mechanic-list">
+        <li>Chunky 3D tokens (like Long Shot horses) — standees with depth and presence</li>
+        <li>Custom dice with unique face geometry</li>
+        <li>Coin/chip tokens with embossed symbols</li>
+        <li>Organizer inserts for the box tray</li>
+        <li>Prototype iteration — print a new shape tomorrow if needed</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">Things to Order (don't DIY everything)</div>
+      <ul class="mechanic-list">
+        <li>Standard blank dice (8-sided especially) — cheap and fast</li>
+        <li>Dry erase markers — Expo fine tip, 8-pack minimum</li>
+        <li>Card sleeves for prototype cards (protect during playtesting)</li>
+        <li>Small ziplock bags for component sorting</li>
+        <li>Acrylic paint + wood sealer for token finishing</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SECTION 5: Roadmap ===== -->
+<div class="section" id="roadmap">
+  <div class="section-header">
+    <span class="section-num">05</span>
+    <span class="section-title">4-Phase Prototype Roadmap</span>
+  </div>
+
+  <div class="prose">
+    <p>You said you want to validate with friends first, then potentially launch on Kickstarter. This roadmap is built around that — each phase has a clear deliverable and a "go/no-go" decision point before you spend more time and money.</p>
+  </div>
+
+  <div class="roadmap">
+
+    <div class="roadmap-phase">
+      <div class="phase-left">
+        <div class="phase-dot">1</div>
+        <div class="phase-line"></div>
+        <div class="phase-label">Weeks 1–4</div>
+      </div>
+      <div class="phase-content">
+        <div class="phase-title">Paper Prototype + Core Loop Validation</div>
+        <ul class="phase-items">
+          <li>Design the game concept on paper — draw the shared board and a player sheet by hand</li>
+          <li>Define the 3 core questions: what do dice determine? what are the 3–5 player actions? how does scoring work?</li>
+          <li>Print rough cardstock versions — zero production value, pure gameplay testing</li>
+          <li>Play 5–10 solo games to find obvious breaks in the rules</li>
+          <li>Play 2–3 sessions with 2–4 trusted friends — brutal honesty only</li>
+          <li><strong>Go/No-Go:</strong> Is the core loop fun? Do people want to play again?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="roadmap-phase">
+      <div class="phase-left">
+        <div class="phase-dot">2</div>
+        <div class="phase-line"></div>
+        <div class="phase-label">Weeks 5–10</div>
+      </div>
+      <div class="phase-content">
+        <div class="phase-title">Version 1 Physical Prototype (In-House Production)</div>
+        <ul class="phase-items">
+          <li>Design board layout in Illustrator/Affinity Designer → export SVG/DXF → laser engrave on birch plywood</li>
+          <li>Design player sheets → laser engrave on white acrylic OR laminated cardstock</li>
+          <li>Laser cut wooden tokens (6–8 per game), sand, stain or paint</li>
+          <li>Order blank wood dice, laser engrave custom faces for the d8</li>
+          <li>Print cards on cardstock, laser cut for precision edges</li>
+          <li>Build a finger-joint wooden box with your game logo on the lid</li>
+          <li><strong>Target:</strong> 2 complete playable prototype sets (~$80–$120 in materials)</li>
+          <li><strong>Go/No-Go:</strong> Does the physical prototype feel premium? Does game balance hold?</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="roadmap-phase">
+      <div class="phase-left">
+        <div class="phase-dot">3</div>
+        <div class="phase-line"></div>
+        <div class="phase-label">Months 3–6</div>
+      </div>
+      <div class="phase-content">
+        <div class="phase-title">Blind Playtesting + Rules Refinement</div>
+        <ul class="phase-items">
+          <li>Run "blind" playtests — hand the game to strangers/acquaintances with only the rulebook, watch without explaining anything</li>
+          <li>Post to r/boardgames, r/tabletopgamedesign, local board game cafes for feedback</li>
+          <li>Iterate: redesign any mechanic that fails more than twice in playtests</li>
+          <li>Lock the rules once playtests run consistently clean (≤5 min setup, no rules confusion)</li>
+          <li>Design 2 expansion sets (e.g. two packs of 8 commodity/character cards with different abilities)</li>
+          <li>Start building the Kickstarter visual identity — photography, brand, color system</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="roadmap-phase">
+      <div class="phase-left">
+        <div class="phase-dot future">4</div>
+        <div class="phase-line"></div>
+        <div class="phase-label">Months 7–12</div>
+      </div>
+      <div class="phase-content">
+        <div class="phase-title">Demo-Quality Prototype + Kickstarter Prep</div>
+        <ul class="phase-items">
+          <li>Produce 3–5 "demo quality" copies — best materials, clean finish, professional cards</li>
+          <li>Commission or design final artwork for cards and board (Fiverr, 99designs, or AI-assisted then refined)</li>
+          <li>Shoot Kickstarter photography: lifestyle shots, top-down flat lay, close-ups of components</li>
+          <li>Write Kickstarter campaign page, determine print-run manufacturer (GameOnTabletop, PrintNinja, or Panda Game Manufacturing)</li>
+          <li>Build a launch audience: TikTok/Instagram content showing prototype creation process (the laser cutting, the 3D printing, the playtest reactions)</li>
+          <li><strong>Launch target: early-to-mid 2027</strong></li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== SECTION 6: Budget ===== -->
+<div class="section" id="budget">
+  <div class="section-header">
+    <span class="section-num">06</span>
+    <span class="section-title">Budget Breakdown — $100–$300 for 2–3 Prototype Sets</span>
+  </div>
+
+  <div class="prose">
+    <p>Here's a realistic breakdown for producing 2 complete prototype sets to your quality standard — one for home playtesting, one for blind playtests.</p>
+  </div>
+
+  <div style="background:white; border:1px solid var(--border); border-radius:12px; padding:20px 24px; margin:16px 0;">
+    <div class="budget-row">
+      <div>
+        <div style="font-weight:600;">Birch plywood (3mm sheets × 4)</div>
+        <div class="budget-cat">For shared board + box — Baltic birch 12"×20" sheets from Amazon or local hardwood store</div>
+      </div>
+      <div class="budget-amt">$25–$35</div>
+    </div>
+    <div class="budget-row">
+      <div>
+        <div style="font-weight:600;">White acrylic sheets (3mm × 2)</div>
+        <div class="budget-cat">For dry-erase player boards — 8 boards from 2 sheets</div>
+      </div>
+      <div class="budget-amt">$20–$30</div>
+    </div>
+    <div class="budget-row">
+      <div>
+        <div style="font-weight:600;">Blank wooden dice (d6 + d8, 2 sets)</div>
+        <div class="budget-cat">Order pre-made blanks; laser engrave custom faces in-house</div>
+      </div>
+      <div class="budget-amt">$10–$15</div>
+    </div>
+    <div class="budget-row">
+      <div>
+        <div style="font-weight:600;">Heavy cardstock (100–200 sheets)</div>
+        <div class="budget-cat">110 lb cardstock for cards — print at home, laser cut edges</div>
+      </div>
+      <div class="budget-amt">$12–$18</div>
+    </div>
+    <div class="budget-row">
+      <div>
+        <div style="font-weight:600;">Dry erase markers (pack of 16)</div>
+        <div class="budget-cat">Expo Ultra Fine — 2 per player for 8 players per prototype</div>
+      </div>
+      <div class="budget-amt">$18–$24</div>
+    </div>
+    <div class="budget-row">
+      <div>
+        <div style="font-weight:600;">Wood stain/paint + acrylic sealer</div>
+        <div class="budget-cat">Finishing tokens and board — Minwax wipe-on poly or spray lacquer</div>
+      </div>
+      <div class="budget-amt">$15–$20</div>
+    </div>
+    <div class="budget-row">
+      <div>
+        <div style="font-weight:600;">Sandpaper, wood glue, laser consumables</div>
+        <div class="budget-cat">150/220 grit, small bottle, masking tape for laser work</div>
+      </div>
+      <div class="budget-amt">$10–$15</div>
+    </div>
+    <div class="budget-row">
+      <div>
+        <div style="font-weight:600;">Rules booklet printing</div>
+        <div class="budget-cat">Local print shop, saddle-stitch, 2 copies</div>
+      </div>
+      <div class="budget-amt">$8–$12</div>
+    </div>
+    <div class="budget-row">
+      <div>
+        <div style="font-weight:600;font-size:16px;">Total (2 prototype sets)</div>
+        <div class="budget-cat" style="font-size:13px;">Well within your $100–$300 range — leaves $60–$100 buffer for iteration</div>
+      </div>
+      <div class="budget-amt total">$118–$169</div>
+    </div>
+  </div>
+
+  <div class="callout green">
+    <strong>Cost advantage:</strong> A comparable prototype ordered from a game prototype service (like The Game Crafter) would cost $200–$400 for one copy with inferior component quality. You're producing better components, in-house, at lower cost. This is a real competitive advantage in the indie game space.
+  </div>
+</div>
+
+<!-- ===== SECTION 7: Kickstarter Path ===== -->
+<div class="section" id="kickstarter">
+  <div class="section-header">
+    <span class="section-num">07</span>
+    <span class="section-title">The Kickstarter Path — What You're Building Toward</span>
+  </div>
+
+  <div class="prose">
+    <p>You said you're leaning toward validating first, then launching yourself (not pitching to publishers). That's a strong path given your production capabilities and the current Kickstarter board game market. Here's what that looks like concretely.</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-title">Realistic Kickstarter targets for an indie R&amp;W game</div>
+      <ul class="mechanic-list">
+        <li>Funding goal: $8,000–$20,000 (base game run of 500–1,000 units)</li>
+        <li>Stretch goals: expansion packs, deluxe wooden components, extra player colors</li>
+        <li>Retail price target: $34.99–$44.99 for base game</li>
+        <li>Kickstarter backer price: $28–$36</li>
+        <li>Bundle with expansions: $55–$65</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-title">What makes board game Kickstarters succeed</div>
+      <ul class="mechanic-list">
+        <li>Pre-launch audience: build 500–2,000 email/social followers before launch day</li>
+        <li>Demo video showing real people playing and having fun (30–60 sec)</li>
+        <li>Premium component photography — your laser + 3D printer will be your photoshoot</li>
+        <li>Clear rules on the campaign page — reduces backer fear</li>
+        <li>1–2 reviews from small BGG or YouTube reviewers before launch</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="callout blue">
+    <strong>Content strategy idea:</strong> Document your entire build process on TikTok/Instagram Reels — the laser cutting, the first clunky prototype, the playtest reactions, the iterations. "I'm building a board game from scratch with a laser machine" is genuinely compelling content that also builds your Kickstarter audience organically. When you launch, you have 1,000+ people who already know and trust the project.
+  </div>
+
+  <div class="prose" style="margin-top:24px;">
+    <p><strong>Publisher vs. Self-Publish:</strong> For a roll &amp; write game in the Long Shot complexity range, self-publishing via Kickstarter is almost always the better path. Publishers typically offer 5–8% royalties and take 2–4 years to release. Kickstarter lets you capture 100% of the upside, control the component quality (which you can produce better than most publishers anyway), and build a direct customer relationship. The only reason to go publisher is if you have zero interest in the business side — but given you're already running ForeverLight, you clearly do.</p>
+  </div>
+
+  <div class="callout" style="margin-top:20px;">
+    <strong>The big picture:</strong> Long Shot retails at $24.99 for a 25-minute game with $8–$12 in components. Your version, with laser-engraved wooden boards, 3D-printed tokens, and acrylic dry-erase sheets, justifies $39.99–$44.99 easily. At 1,000 units at $40 average, that's $40K gross on a first run — with manufacturing costs of ~$12–$16/unit at volume. That's a real business with real margins, and it validates whether you want to make this a second product line alongside ForeverLight.
+  </div>
+</div>
+
+</div><!-- /body-wrap -->
+
+<div class="footer">
+  Prepared by Claude for <strong>Dominick · ForeverLight Creative Ventures</strong> · May 2026<br>
+  Market data sourced from Kickstarter, BoardGameGeek, CoopBoardGames.com, and industry reports. All concept ideas are original.
+</div>
+
+</body>
+</html>
